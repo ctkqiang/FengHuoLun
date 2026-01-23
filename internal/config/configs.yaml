@@ -1,19 +1,22 @@
 server:
   http_port: 8080
   grpc_port: 9090
-  read_timeout: 30s
-  write_timeout: 30s
+  mode: "debug"
+  timeout: 30
 
 database:
-  host: localhost
-  port: 3306
-  username: user
-  password: password
-  dbname: mydb
+  driver: "sqlite"
+  path: "./data/风火轮.db"
   max_open_conns: 25
-  max_idle_conns: 25
-  conn_max_lifetime: 5m
+  max_idle_conns: 5
+  conn_max_lifetime: 300
 
 logging:
-  level: info
-  format: json
+  level: "info"
+  format: "json"
+  output: "stdout"
+
+features:
+  enable_metrics: true
+  enable_tracing: true
+  cache_ttl: 300
