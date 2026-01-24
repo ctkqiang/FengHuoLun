@@ -3,6 +3,7 @@ package services
 import (
 	"FengHuoLun/internal/config"
 	"FengHuoLun/internal/model"
+	"FengHuoLun/internal/utilities"
 	"fmt"
 	"io"
 	"net/http"
@@ -23,11 +24,11 @@ func ZhuaTaoFanChaxun() *model.ZhuataofanScraper {
 				DisableKeepAlives:  false,
 			},
 		},
-		UserAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+		UserAgent: config.USER_AGENT,
 	}
 }
 
-func Search(search *model.ZhuataofanScraper, query string) ([]model.SearchResult, error) {
+func Search(search *model.ZhuataofanScraper, query string) ([]model.Response, error) {
 	formData := url.Values{}
 	formData.Set("mid", "1")
 	formData.Set("dopost", "search")
@@ -68,5 +69,35 @@ func Search(search *model.ZhuataofanScraper, query string) ([]model.SearchResult
 		return nil, fmt.Errorf("读取响应失败：%v", err)
 	}
 
-	return search.ParseResults(body)
+	searchResults, err := search.ParseResults(body)
+	if err != nil {
+		return nil, err
+	}
+
+	var responses []model.Response
+	for i, r := range searchResults {
+		res := model.Response{
+			Id:             i,
+			IdentityNumber: r.IDNumber,
+			Name:           utilities.RemoveLevelFromTitle(r.Title),
+		}
+
+		// 推断性别
+		if strings.Contains(r.Description, "性别：男") || strings.Contains(r.Description, "，男，") {
+			res.Gender = model.MALE
+		} else if strings.Contains(r.Description, "性别：女") || strings.Contains(r.Description, "，女，") {
+			res.Gender = model.FEMALE
+		}
+
+		// 推断等级
+		if strings.Contains(r.Title, "A级") {
+			res.Level = model.A
+		} else if strings.Contains(r.Title, "B级") {
+			res.Level = model.B
+		}
+
+		responses = append(responses, res)
+	}
+
+	return responses, nil
 }

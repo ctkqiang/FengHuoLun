@@ -9,6 +9,8 @@
             "program": "${workspaceFolder}/cmd/main.go",
             "cwd": "${workspaceFolder}",
             "args": [],
+            "console": "integratedTerminal",
+            "output": "${workspaceFolder}/temp/__debug_bin",
             "showLog": true
         }
     ]
