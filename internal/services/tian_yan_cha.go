@@ -70,7 +70,7 @@ func GetCompanyCode(companyName string) (string, error) {
 	}
 
 	encodedName := url.QueryEscape(companyName)
-	searchURL := fmt.Sprintf(config.TIAN_YAN_CHA+config.TIAN_YAN_CHA_NSEARCH_KEY, encodedName)
+	searchURL := config.TIAN_YAN_CHA + config.TIAN_YAN_CHA_NSEARCH_KEY + encodedName
 
 	request, err := http.NewRequest("GET", searchURL, nil)
 	if err != nil {
@@ -156,4 +156,123 @@ func GetCompanyCode(companyName string) (string, error) {
 	}
 
 	return targetLink, nil
+}
+
+func GetCompanyDataFromTianYanCha(companyName string) (*model.TianYanChaResponse, error) {
+	var emails []string
+
+	companyId, err := GetCompanyCode(companyName)
+
+	if err != nil {
+		fmt.Printf("获取公司ID失败: %v\n", err)
+		return nil, err
+	}
+
+	url := config.TIAN_YAN_CHA_COMPANY_ID_SEARCH + companyId
+
+	client := &http.Client{
+		Timeout: 15 * time.Second,
+	}
+
+	request, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return nil, fmt.Errorf("创建请求失败: %v", err)
+	}
+
+	request.Header.Set("User-Agent", config.USER_AGENT)
+	request.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
+	request.Header.Set("Accept-Language", "zh-CN,zh;q=0.9")
+
+	response, err := client.Do(request)
+
+	if err != nil {
+		return nil, fmt.Errorf("网络请求失败: %v", err)
+	}
+
+	defer response.Body.Close()
+
+	if response.StatusCode != 200 {
+		return nil, fmt.Errorf("请求失败，状态码: %d", response.StatusCode)
+	}
+
+	document, err := goquery.NewDocumentFromReader(response.Body)
+
+	if err != nil {
+		return nil, fmt.Errorf("解析HTML失败: %v", err)
+	}
+
+	detail := &model.TianYanChaResponse{}
+
+	detail.Name = document.Find("h1.index_company-name__LqKlo .index_name__dz4jY").First().Text()
+	detail.UnifiedSocialCreditIdentifier = document.Find("span.index_detail-credit-code__fH1Ny span").First().Text()
+	detail.ComplianceOfficerRepresentative = document.Find("span.index_detail-text__Ac9Py").First().Text()
+
+	phone := document.Find("span.index_detail-label__oRf2J:contains('电话：')")
+
+	if phone.Length() > 0 {
+		detail.PhoneNumber = phone.Parent().Find("span.link-hover-click").Text()
+	}
+
+	document.Find("a.index_detail-email__B_1Tq").Each(func(i int, s *goquery.Selection) {
+		email := s.Text()
+
+		if email != "" {
+			emails = append(emails, email)
+		}
+	})
+
+	detail.EmailAddress = emails
+	detail.WebsiteUrl = document.Find("a.index_detail-website__n2yst").First().Text()
+
+	address := document.Find("span.index_detail-label__oRf2J:contains('地址：')")
+	if address.Length() > 0 {
+		detail.OfficeAddress = address.Parent().Find("span.index_detail-address-moretext__9R_Z1").Text()
+	}
+
+	numberOfEmployees := document.Find("span.index_detail-label__oRf2J:contains('员工人数：')")
+	if numberOfEmployees.Length() > 0 {
+		detail.NumberOfEmployees = numberOfEmployees.Next().Text()
+	}
+
+	registrationCapital := document.Find("span.index_detail-label__oRf2J:contains('注册资本：')")
+	if registrationCapital.Length() > 0 {
+		detail.RegistrationCapital = registrationCapital.Next().Text()
+	}
+
+	return CleanCompanyDetail(detail), nil
+}
+
+func CleanCompanyDetail(detail *model.TianYanChaResponse) *model.TianYanChaResponse {
+	if detail == nil {
+		return detail
+	}
+
+	// 定义清理函数
+	clean := func(s string) string {
+		s = strings.TrimSpace(s)
+		s = strings.ReplaceAll(s, "\n", "")
+		s = strings.ReplaceAll(s, "\t", "")
+		s = strings.ReplaceAll(s, "  ", " ")
+		return s
+	}
+
+	detail.Name = clean(detail.Name)
+	detail.UnifiedSocialCreditIdentifier = clean(detail.UnifiedSocialCreditIdentifier)
+	detail.ComplianceOfficerRepresentative = clean(detail.ComplianceOfficerRepresentative)
+	detail.RegistrationCapital = clean(detail.RegistrationCapital)
+	detail.EstablishedDate = clean(detail.EstablishedDate)
+	detail.PhoneNumber = clean(detail.PhoneNumber)
+	detail.WebsiteUrl = clean(detail.WebsiteUrl)
+	detail.OfficeAddress = clean(detail.OfficeAddress)
+	detail.Industry = clean(detail.Industry)
+	detail.CompanyScale = clean(detail.CompanyScale)
+	detail.NumberOfEmployees = clean(detail.NumberOfEmployees)
+	detail.Status = clean(detail.Status)
+	detail.Introduction = clean(detail.Introduction)
+
+	for i, email := range detail.EmailAddress {
+		detail.EmailAddress[i] = clean(email)
+	}
+
+	return detail
 }
