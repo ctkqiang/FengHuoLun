@@ -118,14 +118,25 @@ func GetCompanyCode(companyName string) (string, error) {
 		return "", fmt.Errorf("解析HTML失败: %v", err)
 	}
 
+	htmlContent, _ := document.Html()
+	if strings.Contains(htmlContent, "tyc-captcha") || strings.Contains(htmlContent, "验证码") {
+		return "", fmt.Errorf("触发天眼查验证码限制，请稍后再试或更换代理")
+	}
+	if strings.Contains(htmlContent, "login") && strings.Contains(htmlContent, "登录") {
+		fmt.Println("提示：页面可能要求登录，搜索结果可能受限")
+	}
+
 	targetLink := ""
+	var firstCompanyID string
 
 	selectors := []string{
 		`a.index_alink__zcia5.index_ishover__SeYzw.link-click`,
-		`a[class*="index_alink"]`,
 		`a.name`,
+		`a[class*="index_alink"]`,
 		`a[href*="/company/"]`,
 	}
+
+	searchName := strings.TrimSpace(companyName)
 
 	for _, selector := range selectors {
 		document.Find(selector).Each(func(i int, s *goquery.Selection) {
@@ -133,16 +144,32 @@ func GetCompanyCode(companyName string) (string, error) {
 				return
 			}
 
-			text := s.Text()
-			if strings.Contains(text, companyName) {
-				href, exists := s.Attr("href")
-				if exists {
-					re := regexp.MustCompile(`/company/(\d+)`)
-					matches := re.FindStringSubmatch(href)
-					if len(matches) > 1 {
-						targetLink = matches[1]
-					}
-				}
+			href, exists := s.Attr("href")
+			if !exists {
+				return
+			}
+
+			re := regexp.MustCompile(`/company/(\d+)`)
+			matches := re.FindStringSubmatch(href)
+			if len(matches) <= 1 {
+				return
+			}
+			currentID := matches[1]
+
+			if firstCompanyID == "" {
+				firstCompanyID = currentID
+			}
+
+			text := strings.TrimSpace(s.Text())
+
+			if text == searchName || strings.ReplaceAll(text, " ", "") == strings.ReplaceAll(searchName, " ", "") {
+				targetLink = currentID
+				return
+			}
+
+			if strings.Contains(text, searchName) || strings.Contains(searchName, text) {
+				targetLink = currentID
+				return
 			}
 		})
 
@@ -151,8 +178,13 @@ func GetCompanyCode(companyName string) (string, error) {
 		}
 	}
 
+	if targetLink == "" && firstCompanyID != "" {
+		fmt.Printf("未找到精确匹配的公司名，尝试使用第一个搜索结果: %s\n", firstCompanyID)
+		targetLink = firstCompanyID
+	}
+
 	if targetLink == "" {
-		return "", fmt.Errorf("未在页面中找到公司 '%s' 的链接", companyName)
+		return "", fmt.Errorf("未在页面中找到公司 '%s' 的链接 (可能需要更精确的名称或触发了反爬)", companyName)
 	}
 
 	return targetLink, nil
