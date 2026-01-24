@@ -81,6 +81,15 @@ var RegionMap = map[string]string{
 	"360900": "江西省宜春市",
 	"361000": "江西省抚州市",
 	"361100": "江西省上饶市",
+
+	"110101": "北京市东城区",
+	"110102": "北京市西城区",
+	"110105": "北京市朝阳区",
+	"110108": "北京市海淀区",
+	"310101": "上海市黄浦区",
+	"310104": "上海市徐汇区",
+	"440103": "广东省广州市荔湾区",
+	"440106": "广东省广州市天河区",
 }
 
 func ValidateID(id string) bool {
@@ -191,8 +200,19 @@ func GetBirthYear(id string) int {
 
 func GetRegion(id string) string {
 	if len(id) < 6 {
-		return ""
+		return "无法提取地区码"
 	}
 
-	return RegionMap[id[:6]]
+	code := id[:6]
+
+	if name, exists := RegionMap[code]; exists {
+		return name
+	}
+
+	provinceCode := code[:2] + "0000"
+	if name, exists := RegionMap[provinceCode]; exists {
+		return name
+	}
+
+	return "未知地区"
 }

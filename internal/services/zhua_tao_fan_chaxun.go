@@ -81,6 +81,7 @@ func Search(search *model.ZhuataofanScraper, query string) ([]model.Response, er
 			Id:             i,
 			IdentityNumber: r.IDNumber,
 			Name:           utilities.RemoveLevelFromTitle(r.Title),
+			IdentityRegion: GetRegion(r.IDNumber),
 		}
 
 		// 推断性别
