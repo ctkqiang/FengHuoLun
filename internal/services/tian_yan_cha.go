@@ -247,12 +247,12 @@ func CleanCompanyDetail(detail *model.TianYanChaResponse) *model.TianYanChaRespo
 		return detail
 	}
 
-	// 定义清理函数
 	clean := func(s string) string {
 		s = strings.TrimSpace(s)
 		s = strings.ReplaceAll(s, "\n", "")
 		s = strings.ReplaceAll(s, "\t", "")
 		s = strings.ReplaceAll(s, "  ", " ")
+
 		return s
 	}
 

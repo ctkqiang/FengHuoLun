@@ -16,6 +16,7 @@ func main() {
 	})
 
 	routes.RegisterZhuoTaoFanRoutes(router)
+	routes.GetCompanyDetails(router)
 
 	router.Run()
 
