@@ -252,7 +252,6 @@ func CleanCompanyDetail(detail *model.TianYanChaResponse) *model.TianYanChaRespo
 		s = strings.ReplaceAll(s, "\n", "")
 		s = strings.ReplaceAll(s, "\t", "")
 		s = strings.ReplaceAll(s, "  ", " ")
-
 		return s
 	}
 
