@@ -121,7 +121,6 @@ func GetCompanyCode(companyName string) (string, error) {
 	htmlContent, _ := document.Html()
 	if strings.Contains(htmlContent, "tyc-captcha") || strings.Contains(htmlContent, "验证码") {
 		return "", fmt.Errorf("触发天眼查验证码限制，请稍后再试或更换代理 (可能需要更精确的名称或触发了反爬) ")
-
 	}
 
 	if strings.Contains(htmlContent, "login") && strings.Contains(htmlContent, "登录") {
