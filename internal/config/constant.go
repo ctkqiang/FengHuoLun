@@ -6,7 +6,7 @@ const (
 	ZHUA_TAO_FAN_CHA_XUN                           = "/plus/advancedsearch.php"
 	GUO_JIA_QI_YE_XIN_YONG_XIN_XI_GONG_SHI_XI_TONG = "https://www.gsxt.gov.cn/index.html"
 	TIAN_YAN_CHA                                   = "https://www.tianyancha.com/"
-	TIAN_YAN_CHA_NSEARCH_KEY                       = "nsearch?key"
+	TIAN_YAN_CHA_NSEARCH_KEY                       = "nsearch?key="
 )
 
 const (

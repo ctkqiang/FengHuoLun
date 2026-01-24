@@ -2,9 +2,14 @@ package services
 
 import (
 	"FengHuoLun/internal/config"
+	"FengHuoLun/internal/model"
+	"compress/gzip"
 	"fmt"
 	"io"
+	"math/rand"
 	"net/http"
+	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -52,21 +57,41 @@ func FetchTianYanChaCheckAvailibility() (string, error) {
 }
 
 func GetCompanyCode(companyName string) (string, error) {
-	url := config.TIAN_YAN_CHA + config.TIAN_YAN_CHA_NSEARCH_KEY + companyName
-	client := &http.Client{
+	baseClient := &http.Client{
 		Timeout: 15 * time.Second,
+		Jar:     &model.MyCookieJar{},
 	}
 
-	request, err := http.NewRequest("GET", url, nil)
+	homeReq, _ := http.NewRequest("GET", config.TIAN_YAN_CHA, nil)
+	homeReq.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+
+	if _, err := baseClient.Do(homeReq); err != nil {
+		fmt.Printf("首页请求可能失败: %v\n", err)
+	}
+
+	encodedName := url.QueryEscape(companyName)
+	searchURL := fmt.Sprintf(config.TIAN_YAN_CHA+config.TIAN_YAN_CHA_NSEARCH_KEY, encodedName)
+
+	request, err := http.NewRequest("GET", searchURL, nil)
 	if err != nil {
 		return "", fmt.Errorf("创建请求失败: %v", err)
 	}
 
 	request.Header.Set("User-Agent", config.USER_AGENT)
-	request.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
-	request.Header.Set("Accept-Language", "zh-CN,zh;q=0.9")
+	request.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8")
+	request.Header.Set("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
+	request.Header.Set("Accept-Encoding", "gzip, deflate, br")
+	request.Header.Set("Connection", "keep-alive")
+	request.Header.Set("Upgrade-Insecure-Requests", "1")
+	request.Header.Set("Sec-Fetch-Dest", "document")
+	request.Header.Set("Sec-Fetch-Mode", "navigate")
+	request.Header.Set("Sec-Fetch-Site", "same-origin")
+	request.Header.Set("Sec-Fetch-User", "?1")
+	request.Header.Set("Cache-Control", "max-age=0")
 
-	resp, err := client.Do(request)
+	time.Sleep(time.Duration(rand.Intn(2000)+1000) * time.Millisecond)
+
+	resp, err := baseClient.Do(request)
 	if err != nil {
 		return "", fmt.Errorf("网络请求失败: %v", err)
 	}
@@ -74,36 +99,56 @@ func GetCompanyCode(companyName string) (string, error) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode != 200 {
-		// 在这里常遇到 [419] 等状态码，所以.............
-		return "", fmt.Errorf("请求失败，状态码: %d (可能触发了反爬机制)", resp.StatusCode)
+		body, _ := io.ReadAll(resp.Body)
+		return "", fmt.Errorf("请求失败，状态码: %d, 响应: %s", resp.StatusCode, string(body)[:200])
 	}
 
-	document, err := goquery.NewDocumentFromReader(resp.Body)
+	var reader io.Reader = resp.Body
+	if resp.Header.Get("Content-Encoding") == "gzip" {
+		gzReader, err := gzip.NewReader(resp.Body)
+		if err != nil {
+			return "", fmt.Errorf("解压失败: %v", err)
+		}
+		defer gzReader.Close()
+		reader = gzReader
+	}
 
+	document, err := goquery.NewDocumentFromReader(reader)
 	if err != nil {
 		return "", fmt.Errorf("解析HTML失败: %v", err)
 	}
 
 	targetLink := ""
 
-	document.Find(`a.index_alink__zcia5.index_ishover__SeYzw.link-click`).Each(func(i int, s *goquery.Selection) {
-		if strings.Contains(s.Text(), companyName) {
-			href, exists := s.Attr("href")
-			if exists {
-				targetLink = href
-			}
-		}
-	})
+	selectors := []string{
+		`a.index_alink__zcia5.index_ishover__SeYzw.link-click`,
+		`a[class*="index_alink"]`,
+		`a.name`,
+		`a[href*="/company/"]`,
+	}
 
-	if targetLink == "" {
-		document.Find("a").Each(func(i int, s *goquery.Selection) {
-			if strings.Contains(s.Text(), companyName) {
+	for _, selector := range selectors {
+		document.Find(selector).Each(func(i int, s *goquery.Selection) {
+			if targetLink != "" {
+				return
+			}
+
+			text := s.Text()
+			if strings.Contains(text, companyName) {
 				href, exists := s.Attr("href")
-				if exists && targetLink == "" {
-					targetLink = href
+				if exists {
+					re := regexp.MustCompile(`/company/(\d+)`)
+					matches := re.FindStringSubmatch(href)
+					if len(matches) > 1 {
+						targetLink = matches[1]
+					}
 				}
 			}
 		})
+
+		if targetLink != "" {
+			break
+		}
 	}
 
 	if targetLink == "" {
