@@ -35,7 +35,7 @@ func Search(search *model.ZhuataofanScraper, query string) ([]model.Response, er
 	formData.Set("body", query)
 	formData.Set("submit", "查询人员信息")
 
-	searchURL := search.BaseURL + "/plus/advancedsearch.php"
+	searchURL := search.BaseURL + config.ZHUA_TAO_FAN_CHA_XUN
 
 	request, err := http.NewRequest("POST", searchURL, strings.NewReader(formData.Encode()))
 
@@ -70,6 +70,7 @@ func Search(search *model.ZhuataofanScraper, query string) ([]model.Response, er
 	}
 
 	searchResults, err := search.ParseResults(body)
+
 	if err != nil {
 		return nil, err
 	}

@@ -38,6 +38,13 @@ func RegisterZhuoTaoFanRoutes(router *gin.Engine) {
 				return
 			}
 
+			if !services.ValidateID(query) {
+				c.JSON(http.StatusBadRequest, gin.H{
+					"error": "请输入正确的身份证号码",
+				})
+				return
+			}
+
 			scraper := services.ZhuaTaoFanChaxun()
 
 			results, err := services.Search(scraper, query)
