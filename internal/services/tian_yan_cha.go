@@ -120,8 +120,10 @@ func GetCompanyCode(companyName string) (string, error) {
 
 	htmlContent, _ := document.Html()
 	if strings.Contains(htmlContent, "tyc-captcha") || strings.Contains(htmlContent, "验证码") {
-		return "", fmt.Errorf("触发天眼查验证码限制，请稍后再试或更换代理")
+		return "", fmt.Errorf("触发天眼查验证码限制，请稍后再试或更换代理 (可能需要更精确的名称或触发了反爬) ")
+
 	}
+
 	if strings.Contains(htmlContent, "login") && strings.Contains(htmlContent, "登录") {
 		fmt.Println("提示：页面可能要求登录，搜索结果可能受限")
 	}
@@ -183,7 +185,7 @@ func GetCompanyCode(companyName string) (string, error) {
 		targetLink = firstCompanyID
 	}
 
-	if targetLink == "" {
+	if targetLink == "" || resp.StatusCode == 500 {
 		return "", fmt.Errorf("未在页面中找到公司 '%s' 的链接 (可能需要更精确的名称或触发了反爬)", companyName)
 	}
 
