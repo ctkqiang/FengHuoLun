@@ -99,7 +99,12 @@ func GetCompanyCode(companyName string) (string, error) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode != 200 {
+		if resp.StatusCode == 419 {
+			return "", fmt.Errorf("触发天眼查安全验证 (419)，可能是由于访问过于频繁或 Session 失效，请稍后再试或更新 Cookie")
+		}
+
 		body, _ := io.ReadAll(resp.Body)
+
 		return "", fmt.Errorf("请求失败，状态码: %d, 响应: %s", resp.StatusCode, string(body)[:200])
 	}
 
@@ -217,15 +222,17 @@ func GetCompanyDataFromTianYanCha(companyName string) (*model.APIResponse, error
 	request.Header.Set("Accept-Language", "zh-CN,zh;q=0.9")
 
 	response, err := client.Do(request)
-
 	if err != nil {
 		return nil, fmt.Errorf("网络请求失败: %v", err)
 	}
-
 	defer response.Body.Close()
 
-	if response.StatusCode != 200 {
-		return nil, fmt.Errorf("请求失败，状态码: %d", response.StatusCode)
+	if response.StatusCode == 419 {
+		return nil, fmt.Errorf("触发天眼查安全验证 (419)，请稍后再试或更新 Cookie/User-Agent")
+	}
+
+	if response.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("意外的状态码: %d", response.StatusCode)
 	}
 
 	document, err := goquery.NewDocumentFromReader(response.Body)
