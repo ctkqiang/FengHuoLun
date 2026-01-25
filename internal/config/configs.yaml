@@ -6,7 +6,7 @@ server:
 
 database:
   driver: "sqlite"
-  path: "./data/风火轮.db"
+  path: "./database/风火轮.db"
   max_open_conns: 25
   max_idle_conns: 5
   conn_max_lifetime: 300
