@@ -25,6 +25,8 @@
 - **并发控制**: Go Goroutines & Channels (实现异步持久化，确保查询零延迟)
 
 ---
+![web_demo](./docs/web_demo.png)
+---
 
 ## 基础信息
 
