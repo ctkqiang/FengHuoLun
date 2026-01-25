@@ -41,21 +41,24 @@
 - **成功响应示例**:
   ```json
   {
-    "name": "江苏黄埔再生资源利用有限公司",
-    "business_id": "12345678",
-    "email_address": ["contact@example.com"],
-    "website_url": "http://www.example.com",
-    "phone_number": "010-12345678",
-    "office_address": "南京市某某路某某号",
-    "registration_capital": "1000万人民币",
-    "number_of_employees": "100-200人",
-    "compliance_officer_representative": "张三",
-    "unified_social_credit_identifier": "91320100XXXXXXXXXX",
-    "established_date": "2003-01-01",
-    "industry": "再生资源利用",
-    "company_scale": "中型企业",
-    "status": "存续",
-    "introduction": "公司简介内容..."
+    "status_code": 200,
+    "data": {
+      "name": "江苏黄埔再生资源利用有限公司",
+      "business_id": "12345678",
+      "email_address": ["contact@example.com"],
+      "website_url": "http://www.example.com",
+      "phone_number": "010-12345678",
+      "office_address": "南京市某某路某某号",
+      "registration_capital": "1000万人民币",
+      "number_of_employees": "100-200人",
+      "compliance_officer_representative": "张三",
+      "unified_social_credit_identifier": "91320100XXXXXXXXXX",
+      "established_date": "2003-01-01",
+      "industry": "再生资源利用",
+      "company_scale": "中型企业",
+      "status": "存续",
+      "introduction": "公司简介内容..."
+    }
   }
   ```
 
@@ -81,16 +84,19 @@
 
 - **成功响应示例**:
   ```json
-  [
-    {
-      "id": 0,
-      "identity_number": "11010119900101XXXX",
-      "identity_region": "北京市东城区",
-      "name": "张三",
-      "level": "A级",
-      "gender": "男"
-    }
-  ]
+  {
+    "status_code": 200,
+    "data": [
+      {
+        "id": 0,
+        "identity_number": "341226198209165210",
+        "identity_region": "安徽省",
+        "name": "彭可领",
+        "level": "A级通缉令",
+        "gender": "男"
+      }
+    ]
+  }
   ```
 
 - **错误响应**:

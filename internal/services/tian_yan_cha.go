@@ -191,7 +191,7 @@ func GetCompanyCode(companyName string) (string, error) {
 	return targetLink, nil
 }
 
-func GetCompanyDataFromTianYanCha(companyName string) (*model.TianYanChaResponse, error) {
+func GetCompanyDataFromTianYanCha(companyName string) (*model.APIResponse, error) {
 	var emails []string
 
 	companyId, err := GetCompanyCode(companyName)
@@ -272,7 +272,10 @@ func GetCompanyDataFromTianYanCha(companyName string) (*model.TianYanChaResponse
 		detail.RegistrationCapital = registrationCapital.Next().Text()
 	}
 
-	return CleanCompanyDetail(detail), nil
+	return &model.APIResponse{
+		StatusCode: response.StatusCode,
+		Data:       CleanCompanyDetail(detail),
+	}, nil
 }
 
 func CleanCompanyDetail(detail *model.TianYanChaResponse) *model.TianYanChaResponse {
