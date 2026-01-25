@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>风火轮 (FengHuoLun) - 多源情报集成系统</title>
+    <title>{{.title}}</title>
     <link rel="stylesheet" href="https://unpkg.com/tdesign@latest/dist/tdesign.css">
     <style>
         body {
@@ -14,6 +14,7 @@
             flex-direction: column;
             min-height: 100vh;
         }
+
         .navbar {
             background: #fff;
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
@@ -23,39 +24,46 @@
             align-items: center;
             justify-content: space-between;
         }
+
         .logo {
             font-size: 20px;
             font-weight: bold;
-            color: #0052d9;
+            color: #00ADD8;
             text-decoration: none;
         }
+        
         .hero {
-            background: linear-gradient(135deg, #0052d9 0%, #003cab 100%);
+            background: linear-gradient(135deg, #00ADD8 0%, #008CA8 100%);
             color: white;
             padding: 80px 24px;
             text-align: center;
         }
+        
         .hero h1 {
             font-size: 48px;
             margin-bottom: 16px;
         }
+        
         .hero p {
             font-size: 20px;
             opacity: 0.9;
             max-width: 800px;
             margin: 0 auto;
         }
+        
         .container {
             max-width: 1200px;
             margin: -40px auto 40px;
             padding: 0 24px;
             flex: 1;
         }
+        
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 24px;
         }
+        
         .card {
             background: white;
             border-radius: 12px;
@@ -85,11 +93,11 @@
             transition: background 0.2s;
         }
         .btn-primary {
-            background: #0052d9;
+            background: #00ADD8;
             color: white;
         }
         .btn-primary:hover {
-            background: #003cab;
+            background: #008CA8;
         }
         .btn-outline {
             border: 1px solid #d1d5db;
@@ -109,7 +117,7 @@
 </head>
 <body>
     <header class="navbar">
-        <a href="/" class="logo">风火轮 (FengHuoLun)</a>
+        <a href="/" class="logo">{{.title}}</a>
         <nav>
             <a href="/swagger/index.html" class="btn btn-outline">API 文档</a>
         </nav>
@@ -141,8 +149,8 @@
     </main>
 
     <footer>
-        <p>&copy; 2026 风火轮项目组. 保留所有权利。</p>
-        <p style="margin-top: 8px; font-size: 12px;">Powered by Go, Gin & GORM</p>
+        <p>&copy; 2026 钟智强. 保留所有权利。</p>
+        <p style="margin-top: 8px; font-size: 12px;">由 Go、Gin 与 GORM 强力驱动</p>
     </footer>
 </body>
 </html>

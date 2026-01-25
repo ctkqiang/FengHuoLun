@@ -1,6 +1,10 @@
 package config
 
 const (
+	APP_NAME = "风火轮-多源情报集成系统"
+)
+
+const (
 	ZHUA_TAO_FAN                                   = "http://www.zhuataofan.com"
 	ZHUA_TAO_FAN_TONG_JI_LING                      = "http://www.zhuataofan.com/Ajitongjiling/"
 	ZHUA_TAO_FAN_CHA_XUN                           = "/plus/advancedsearch.php"

@@ -32,8 +32,6 @@ import (
 // @BasePath /
 func main() {
 	router := gin.Default()
-
-	// 智能路径检测：确保无论在项目根目录还是 cmd 目录启动，都能正确找到资源
 	basePath := "."
 	if _, err := os.Stat("templates"); os.IsNotExist(err) {
 		if _, err := os.Stat("../templates"); err == nil {
@@ -63,8 +61,7 @@ func main() {
 
 	router.GET("/", func(c *gin.Context) {
 		c.HTML(http.StatusOK, "index.html", gin.H{
-			"title":   "Home Page",
-			"message": "Welcome to Gin Web Server!",
+			"title": config.APP_NAME,
 		})
 	})
 
