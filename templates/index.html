@@ -131,22 +131,164 @@
     <main class="container">
         <div class="grid">
             <div class="card">
-                <h3>企业情报中心</h3>
-                <p>深度接入天眼查数据源，提供精准的企业工商信息、股权结构及合规性画像。支持实时抓取与深度解析。</p>
-                <a href="/api/company?name=示例公司" class="btn btn-primary">体验查询</a>
+                <h3>银行卡核验</h3>
+                <p>快速校验银行卡合法性，获取发卡行及卡片类型信息。基于实时接口，确保数据准确。</p>
+                <div class="t-input-group">
+                    <input type="text" id="bankCardInput" class="t-input" placeholder="请输入银行卡号">
+                    <button onclick="checkBankCard()" class="btn btn-primary">核验</button>
+                </div>
+                <div id="bankCardResult" class="result-box"></div>
             </div>
+
+            <div class="card">
+                <h3>企业情报中心</h3>
+                <p>深度接入天眼查数据源，提供精准的企业工商信息、股权结构及合规性画像。</p>
+                <div class="t-input-group">
+                    <input type="text" id="companyInput" class="t-input" placeholder="请输入公司全称">
+                    <button onclick="checkCompany()" class="btn btn-primary">查询</button>
+                </div>
+                <div id="companyResult" class="result-box"></div>
+            </div>
+
+            <!-- 社会安全雷达 -->
             <div class="card">
                 <h3>社会安全雷达</h3>
-                <p>自动化监控特定安全源，支持人员背景快速核查。内置异步持久化引擎，确保查询数据自动入库与更新。</p>
-                <a href="/api/tongjifan?name=张三" class="btn btn-primary">立即核查</a>
-            </div>
-            <div class="card">
-                <h3>交互式文档</h3>
-                <p>全量支持 OpenAPI/Swagger 规范。开发者可以轻松查看接口详情、参数说明，并直接在线进行请求测试。</p>
-                <a href="/swagger/index.html" class="btn btn-outline">查看文档</a>
+                <p>自动化监控特定安全源，支持人员背景快速核查。内置异步持久化引擎。</p>
+                <div class="t-input-group" style="display: flex; flex-direction: column; gap: 8px;">
+                    <input type="text" id="wantedIdInput" class="t-input" placeholder="身份证号（可选）">
+                    <input type="text" id="wantedNameInput" class="t-input" placeholder="姓名（可选）">
+                    <button onclick="checkWanted()" class="btn btn-primary">核查</button>
+                </div>
+                <div id="wantedResult" class="result-box"></div>
             </div>
         </div>
     </main>
+
+    <style>
+        .t-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            outline: none;
+        }
+        .t-input:focus {
+            border-color: #00ADD8;
+            box-shadow: 0 0 0 2px rgba(0, 173, 216, 0.2);
+        }
+        .result-box {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            background: #f9fafb;
+            font-size: 14px;
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+        }
+        .result-item {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .label {
+            font-weight: bold;
+            color: #374151;
+            margin-right: 8px;
+        }
+        .value {
+            color: #6b7280;
+        }
+        .error {
+            color: #d21919;
+        }
+    </style>
+
+    <script>
+        async function checkBankCard() {
+            const cardNo = document.getElementById('bankCardInput').value;
+            const resBox = document.getElementById('bankCardResult');
+            if (!cardNo) return alert('请输入卡号');
+            
+            resBox.style.display = 'block';
+            resBox.innerHTML = '查询中...';
+            
+            try {
+                const response = await fetch(`/api/card?id=${cardNo}`);
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+                
+                resBox.innerHTML = `
+                    <div class="result-item"><span class="label">归属银行:</span><span class="value">${data.bank || '未知'}</span></div>
+                    <div class="result-item"><span class="label">卡片类型:</span><span class="value">${data.cardType === 'DC' ? '储蓄卡' : '信用卡'}</span></div>
+                    <div class="result-item"><span class="label">校验状态:</span><span class="value">${data.validated ? '合法' : '非法'}</span></div>
+                `;
+            } catch (err) {
+                resBox.innerHTML = `<div class="error">查询失败: ${err.message}</div>`;
+            }
+        }
+
+        async function checkCompany() {
+            const name = document.getElementById('companyInput').value;
+            const resBox = document.getElementById('companyResult');
+            if (!name) return alert('请输入公司名');
+            
+            resBox.style.display = 'block';
+            resBox.innerHTML = '查询中...';
+            
+            try {
+                const response = await fetch(`/api/company?name=${name}`);
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+                
+                resBox.innerHTML = `
+                    <div class="result-item"><span class="label">公司名称:</span><span class="value">${data.name}</span></div>
+                    <div class="result-item"><span class="label">法人代表:</span><span class="value">${data.compliance_officer_representative}</span></div>
+                    <div class="result-item"><span class="label">注册资本:</span><span class="value">${data.registration_capital}</span></div>
+                    <div class="result-item"><span class="label">经营状态:</span><span class="value">${data.status}</span></div>
+                    <div class="result-item"><span class="label">统一社会信用代码:</span><span class="value">${data.unified_social_credit_identifier}</span></div>
+                `;
+            } catch (err) {
+                resBox.innerHTML = `<div class="error">查询失败: ${err.message}</div>`;
+            }
+        }
+
+        async function checkWanted() {
+            const id = document.getElementById('wantedIdInput').value;
+            const name = document.getElementById('wantedNameInput').value;
+            const resBox = document.getElementById('wantedResult');
+            if (!id && !name) return alert('请输入查询条件');
+            
+            resBox.style.display = 'block';
+            resBox.innerHTML = '查询中...';
+            
+            try {
+                const response = await fetch(`/api/tongjifan?id=${id}&name=${name}`);
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+                
+                if (data.length === 0) {
+                    resBox.innerHTML = '未发现相关记录';
+                } else {
+                    resBox.innerHTML = data.map(item => `
+                        <div class="result-item">
+                            <div><span class="label">姓名:</span><span class="value">${item.name}</span></div>
+                            <div><span class="label">身份证:</span><span class="value">${item.identity_number}</span></div>
+                            <div><span class="label">籍贯:</span><span class="value">${item.identity_region}</span></div>
+                            <div><span class="label">级别:</span><span class="value">${item.level}</span></div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                resBox.innerHTML = `<div class="error">查询失败: ${err.message}</div>`;
+            }
+        }
+    </script>
 
     <footer>
         <p>&copy; 2026 钟智强. 保留所有权利。</p>
