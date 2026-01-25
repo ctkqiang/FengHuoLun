@@ -1,0 +1,20 @@
+services:
+  fenghuolun:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fenghuolun-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./database:/app/database
+      - ./internal/config/configs.yaml:/app/internal/config/configs.yaml
+    restart: unless-stopped
+    environment:
+      - GIN_MODE=release
+    networks:
+      - fenghuolun-network
+
+networks:
+  fenghuolun-network:
+    driver: bridge

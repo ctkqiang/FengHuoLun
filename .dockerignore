@@ -1,0 +1,12 @@
+.git
+.vscode
+.DS_Store
+*.db
+*.log
+# docs/
+docs/*.png
+docs/*.jpg
+docs/*.jpeg
+temp/
+vendor/
+bin/
