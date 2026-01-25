@@ -14,6 +14,8 @@ const (
 	TIAN_YAN_CHA_NSEARCH_KEY                       = "nsearch?key="
 	ZHI_FU_BAO                                     = "https://ccdcapi.alipay.com/"
 	ZHI_FU_BAO_SEARCH_AND_VALIDATE                 = "validateAndCacheCardInfo.json?cardNo="
+	CHA_HAO_BA                                     = "https://www.chahaoba.com/"
+	CHA_HAO_BA_SEARCH                              = "search_es?input="
 )
 
 const (
