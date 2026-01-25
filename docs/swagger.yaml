@@ -1,34 +1,55 @@
 basePath: /
 definitions:
-  model.SearchResult:
+  model.CardValidationResponse:
     properties:
-      category:
-        description: 分类
-        example: 通缉令
+      bank:
         type: string
-      category_url:
-        description: 分类URL
-        example: http://example.com/category
+      cardType:
         type: string
-      description:
-        description: 描述/详情
-        example: 某某因涉嫌...
+      key:
         type: string
-      id_number:
-        description: 身份证号
-        example: "110101199001011234"
+      messages:
+        items:
+          type: string
+        type: array
+      stat:
         type: string
-      link:
-        description: 链接
-        example: http://example.com/info
+      validated:
+        type: boolean
+    type: object
+  model.CriminalLevel:
+    enum:
+    - A级通缉令
+    - B级通缉令
+    type: string
+    x-enum-varnames:
+    - A
+    - B
+  model.Gender:
+    enum:
+    - 男
+    - 女
+    type: string
+    x-enum-varnames:
+    - MALE
+    - FEMALE
+  model.Response:
+    properties:
+      created_at:
         type: string
+      gender:
+        $ref: '#/definitions/model.Gender'
+      id:
+        type: integer
+      identity_number:
+        type: string
+      identity_region:
+        type: string
+      level:
+        $ref: '#/definitions/model.CriminalLevel'
       name:
-        description: 姓名
-        example: 张三
         type: string
-      title:
-        description: 标题
-        example: B级通缉犯
+      updated_at:
         type: string
     type: object
   model.TianYanChaResponse:
@@ -111,6 +132,39 @@ info:
   title: 烽火轮 API 文档
   version: "1.0"
 paths:
+  /api/card:
+    get:
+      consumes:
+      - application/json
+      description: 快速校验银行卡合法性，获取发卡行及卡片类型信息
+      parameters:
+      - description: 银行卡号
+        in: query
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            $ref: '#/definitions/model.CardValidationResponse'
+        "400":
+          description: 参数错误
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 内部错误
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 银行卡核验
+      tags:
+      - 银行卡
   /api/company:
     get:
       consumes:
@@ -165,7 +219,7 @@ paths:
           description: 成功获取查询结果
           schema:
             items:
-              $ref: '#/definitions/model.SearchResult'
+              $ref: '#/definitions/model.Response'
             type: array
         "400":
           description: 请求参数错误（参数缺失或身份证格式错误）

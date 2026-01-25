@@ -18,6 +18,56 @@
     "host": "localhost:8080",
     "basePath": "/",
     "paths": {
+        "/api/card": {
+            "get": {
+                "description": "快速校验银行卡合法性，获取发卡行及卡片类型信息",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "银行卡"
+                ],
+                "summary": "银行卡核验",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "银行卡号",
+                        "name": "id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "$ref": "#/definitions/model.CardValidationResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "内部错误",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/company": {
             "get": {
                 "description": "通过公司名称获取从天眼查抓取的详细公司信息，包括工商信息、联系方式等",
@@ -101,7 +151,7 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/model.SearchResult"
+                                "$ref": "#/definitions/model.Response"
                             }
                         }
                     },
@@ -128,43 +178,80 @@
         }
     },
     "definitions": {
-        "model.SearchResult": {
+        "model.CardValidationResponse": {
             "type": "object",
             "properties": {
-                "category": {
-                    "description": "分类",
-                    "type": "string",
-                    "example": "通缉令"
+                "bank": {
+                    "type": "string"
                 },
-                "category_url": {
-                    "description": "分类URL",
-                    "type": "string",
-                    "example": "http://example.com/category"
+                "cardType": {
+                    "type": "string"
                 },
-                "description": {
-                    "description": "描述/详情",
-                    "type": "string",
-                    "example": "某某因涉嫌..."
+                "key": {
+                    "type": "string"
                 },
-                "id_number": {
-                    "description": "身份证号",
-                    "type": "string",
-                    "example": "110101199001011234"
+                "messages": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
-                "link": {
-                    "description": "链接",
-                    "type": "string",
-                    "example": "http://example.com/info"
+                "stat": {
+                    "type": "string"
+                },
+                "validated": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "model.CriminalLevel": {
+            "type": "string",
+            "enum": [
+                "A级通缉令",
+                "B级通缉令"
+            ],
+            "x-enum-varnames": [
+                "A",
+                "B"
+            ]
+        },
+        "model.Gender": {
+            "type": "string",
+            "enum": [
+                "男",
+                "女"
+            ],
+            "x-enum-varnames": [
+                "MALE",
+                "FEMALE"
+            ]
+        },
+        "model.Response": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "gender": {
+                    "$ref": "#/definitions/model.Gender"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "identity_number": {
+                    "type": "string"
+                },
+                "identity_region": {
+                    "type": "string"
+                },
+                "level": {
+                    "$ref": "#/definitions/model.CriminalLevel"
                 },
                 "name": {
-                    "description": "姓名",
-                    "type": "string",
-                    "example": "张三"
+                    "type": "string"
                 },
-                "title": {
-                    "description": "标题",
-                    "type": "string",
-                    "example": "B级通缉犯"
+                "updated_at": {
+                    "type": "string"
                 }
             }
         },
