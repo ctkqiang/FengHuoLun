@@ -17,6 +17,30 @@ definitions:
       validated:
         type: boolean
     type: object
+  model.ChaHaoBa:
+    properties:
+      AreaCode:
+        type: string
+      city_code:
+        type: string
+      county_code:
+        type: string
+      location:
+        type: string
+      message:
+        type: string
+      operator:
+        type: string
+      phone_number:
+        description: 可选字段
+        type: string
+      province_code:
+        type: string
+      result:
+        type: string
+      status:
+        type: string
+    type: object
   model.CriminalLevel:
     enum:
     - A级通缉令
@@ -198,6 +222,37 @@ paths:
       summary: 获取天眼查公司详情
       tags:
       - 天眼查接口
+  /api/scamcheck:
+    get:
+      consumes:
+      - application/json
+      description: 根据手机号码查询相关的诈骗标记、归属地及运营商信息
+      parameters:
+      - description: 手机号码
+        in: query
+        name: phone
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            $ref: '#/definitions/model.ChaHaoBa'
+        "400":
+          description: 参数错误
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: 服务器错误
+          schema:
+            additionalProperties: true
+            type: object
+      summary: 手机号诈骗核查
+      tags:
+      - 诈骗核查
   /api/tongjifan:
     get:
       consumes:

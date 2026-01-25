@@ -14,9 +14,10 @@
 
 ### 核心功能
 1.  **商业情报中心 (TianYanCha)**：对接主流商业数据源，深度解析企业工商、股权、风险等 360 度画像。
-2.  **社会安全雷达 (Zhuo Tao Fan)**：自动化监控特定社会安全信息源，支持人员背景快速核查。
-3.  **情报自动仓储**：内置 GORM 持久化引擎，支持 SQLite/MySQL 双模切换，实现数据的“即查即存、自动更新”。
-4.  **标准化接口服务**：全量支持 OpenAPI/Swagger 规范，提供即插即用的交互式文档。
+2. **社会安全雷达 (Zhuo Tao Fan)**：自动化监控特定社会安全信息源，支持人员背景快速核查。
+3.  **诈骗核查中心 (Cha Hao Ba)**：对接号码安全数据库，实时核查手机号诈骗标记与归属地信息。
+4.  **情报自动仓储**：内置 GORM 持久化引擎，支持 SQLite/MySQL 双模切换，实现数据的“即查即存、自动更新”。
+5.  **标准化接口服务**：全量支持 OpenAPI/Swagger 规范，提供即插即用的交互式文档。
 
 ### 技术栈
 - **核心框架**: [Gin](https://github.com/gin-gonic/gin) (高性能 HTTP Web 框架)
@@ -151,8 +152,41 @@
 - **错误响应**:
   - `400 Bad Request`: 参数均为空或身份证格式不合法。
   - `500 Internal Server Error`: 后端数据抓取解析失败。
+---
 
-### 4. API 文档 (Swagger)
+### 4. 手机号诈骗核查 (查号吧)
+
+根据手机号码查询相关的诈骗标记、归属地及运营商信息。
+
+- **路径**: `/api/scamcheck`
+- **方法**: `GET`
+- **cURL 示例**:
+  ```bash
+  curl -G http://localhost:8080/api/scamcheck --data-urlencode "phone=13800138000"
+  ```
+- **请求参数**:
+  | 参数名 | 类型 | 必选 | 说明 |
+  | :--- | :--- | :--- | :--- |
+  | `phone` | string | 是 | 需要查询的手机号码 |
+
+- **成功响应示例**:
+  ```json
+  {
+    "county_code": "CN",
+    "province_code": "广东",
+    "city_code": "深圳",
+    "AreaCode": "0755",
+    "result": "正常号码",
+    "phone_number": "13800138000",
+    "operator": "中国移动"
+  }
+  ```
+
+- **错误响应**:
+  - `400 Bad Request`: 手机号参数为空。
+  - `500 Internal Server Error`: 第三方服务调用失败。
+
+### 5. API 文档 (Swagger)
 
 项目集成了 Swagger，提供交互式的 API 文档说明。
 

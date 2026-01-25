@@ -124,6 +124,52 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/scamcheck": {
+            "get": {
+                "description": "根据手机号码查询相关的诈骗标记、归属地及运营商信息",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "诈骗核查"
+                ],
+                "summary": "手机号诈骗核查",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "手机号码",
+                        "name": "phone",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "$ref": "#/definitions/model.ChaHaoBa"
+                        }
+                    },
+                    "400": {
+                        "description": "参数错误",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "500": {
+                        "description": "服务器错误",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/api/tongjifan": {
             "get": {
                 "description": "根据身份证号或姓名查询逃犯统计信息，支持身份证号合法性校验",
@@ -207,6 +253,42 @@ const docTemplate = `{
                 },
                 "validated": {
                     "type": "boolean"
+                }
+            }
+        },
+        "model.ChaHaoBa": {
+            "type": "object",
+            "properties": {
+                "AreaCode": {
+                    "type": "string"
+                },
+                "city_code": {
+                    "type": "string"
+                },
+                "county_code": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "operator": {
+                    "type": "string"
+                },
+                "phone_number": {
+                    "description": "可选字段",
+                    "type": "string"
+                },
+                "province_code": {
+                    "type": "string"
+                },
+                "result": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
                 }
             }
         },
