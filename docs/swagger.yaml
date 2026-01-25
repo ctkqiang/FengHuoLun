@@ -1,0 +1,185 @@
+basePath: /
+definitions:
+  model.SearchResult:
+    properties:
+      category:
+        description: 分类
+        example: 通缉令
+        type: string
+      category_url:
+        description: 分类URL
+        example: http://example.com/category
+        type: string
+      description:
+        description: 描述/详情
+        example: 某某因涉嫌...
+        type: string
+      id_number:
+        description: 身份证号
+        example: "110101199001011234"
+        type: string
+      link:
+        description: 链接
+        example: http://example.com/info
+        type: string
+      name:
+        description: 姓名
+        example: 张三
+        type: string
+      title:
+        description: 标题
+        example: B级通缉犯
+        type: string
+    type: object
+  model.TianYanChaResponse:
+    properties:
+      business_id:
+        description: 业务ID
+        example: "22822"
+        type: string
+      company_scale:
+        description: 公司规模
+        example: 1000-4999人
+        type: string
+      compliance_officer_representative:
+        description: 法定代表人/负责人
+        example: 雷军
+        type: string
+      email_address:
+        description: 电子邮箱列表
+        example:
+        - '[''example@mi.com'']'
+        items:
+          type: string
+        type: array
+      established_date:
+        description: 成立日期
+        example: "2010-03-03"
+        type: string
+      industry:
+        description: 所属行业
+        example: 科技推广和应用服务业
+        type: string
+      introduction:
+        description: 公司简介
+        example: 小米科技有限责任公司是一家专注于智能硬件和电子产品研发的移动互联网公司...
+        type: string
+      name:
+        description: 公司名称
+        example: 小米科技有限责任公司
+        type: string
+      number_of_employees:
+        description: 员工人数
+        example: 1000-4999人
+        type: string
+      office_address:
+        description: 办公地址
+        example: 北京市海淀区西二旗中路33号院
+        type: string
+      phone_number:
+        description: 联系电话
+        example: 010-60606666
+        type: string
+      registration_capital:
+        description: 注册资本
+        example: 185000万人民币
+        type: string
+      status:
+        description: 经营状态
+        example: 开业
+        type: string
+      unified_social_credit_identifier:
+        description: 统一社会信用代码
+        example: 91110108551417322R
+        type: string
+      website_url:
+        description: 官方网站
+        example: http://www.mi.com
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: 烽火轮项目的 API 接口文档，包含天眼查公司查询和逃犯查询等功能。
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: 烽火轮 API 文档
+  version: "1.0"
+paths:
+  /api/company:
+    get:
+      consumes:
+      - application/json
+      description: 通过公司名称获取从天眼查抓取的详细公司信息，包括工商信息、联系方式等
+      parameters:
+      - description: 公司名称
+        in: query
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取公司数据
+          schema:
+            $ref: '#/definitions/model.TianYanChaResponse'
+        "400":
+          description: 请求参数错误
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 获取天眼查公司详情
+      tags:
+      - 天眼查接口
+  /api/tongjifan:
+    get:
+      consumes:
+      - application/json
+      description: 根据身份证号或姓名查询逃犯统计信息，支持身份证号合法性校验
+      parameters:
+      - description: 身份证号码
+        in: query
+        name: id
+        type: string
+      - description: 姓名
+        in: query
+        name: name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取查询结果
+          schema:
+            items:
+              $ref: '#/definitions/model.SearchResult'
+            type: array
+        "400":
+          description: 请求参数错误（参数缺失或身份证格式错误）
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 查询逃犯统计信息
+      tags:
+      - 卓涛反查接口
+swagger: "2.0"

@@ -2,14 +2,31 @@ package main
 
 import (
 	"FengHuoLun/cmd/routes"
+	_ "FengHuoLun/docs"
 	"FengHuoLun/internal/config"
 	"FengHuoLun/internal/database"
 	"fmt"
 	"log"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+// @title 烽火轮 API 文档
+// @version 1.0
+// @description 烽火轮项目的 API 接口文档，包含天眼查公司查询和逃犯查询等功能。
+// @termsOfService http://swagger.io/terms/
+
+// @contact.name API Support
+// @contact.url http://www.swagger.io/support
+// @contact.email support@swagger.io
+
+// @license.name Apache 2.0
+// @license.url http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @host localhost:8080
+// @BasePath /
 func main() {
 	router := gin.Default()
 
@@ -32,6 +49,8 @@ func main() {
 			"message": "pong",
 		})
 	})
+
+	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	routes.RegisterZhuoTaoFanRoutes(router)
 	routes.GetCompanyDetails(router)

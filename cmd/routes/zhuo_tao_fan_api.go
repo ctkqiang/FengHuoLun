@@ -7,21 +7,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// RegisterZhuoTaoFanRoutes 注册“捉逃犯”相关路由
-// 本函数在传入的 gin.Engine 实例上挂载一组 RESTful 接口，供前端/客户端调用。
-// 目前仅提供一个 GET 接口：/api/tongjifan，用于根据关键字查询逃犯统计信息。
-//
-// 使用示例（curl）：
-//
-//	正常查询：
-//	   curl -X GET "http://localhost:8080/api/tongjifan?id=<身份证号码>"
-//	缺少查询参数（将返回 400 Bad Request）：
-//	   curl -X GET "http://localhost:8080/api/tongjifan"
-//
-// 返回说明：
-//   - 200 OK：查询成功，返回逃犯列表 JSON。
-//   - 400 Bad Request：query 参数为空。
-//   - 500 Internal Server Error：后端抓取或解析出错，返回具体错误信息。
+// RegisterZhuoTaoFanRoutes 注册逃犯查询路由
+// @Summary 查询逃犯统计信息
+// @Description 根据身份证号或姓名查询逃犯统计信息，支持身份证号合法性校验
+// @Tags 卓涛反查接口
+// @Accept json
+// @Produce json
+// @Param id query string false "身份证号码"
+// @Param name query string false "姓名"
+// @Success 200 {array} model.SearchResult "成功获取查询结果"
+// @Failure 400 {object} map[string]string "请求参数错误（参数缺失或身份证格式错误）"
+// @Failure 500 {object} map[string]string "服务器内部错误"
+// @Router /api/tongjifan [get]
 func RegisterZhuoTaoFanRoutes(router *gin.Engine) {
 
 	public := router.Group("/api")

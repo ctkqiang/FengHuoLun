@@ -6,6 +6,7 @@
 
 - **基础 URL**: `http://localhost:8080` (默认)
 - **内容类型**: `application/json`
+- **API 文档 (Swagger)**: `http://localhost:8080/swagger/index.html`
 
 ---
 
@@ -137,7 +138,13 @@
    go run cmd/main.go
    ```
 
-3. **配置文件**:
+3. **生成 API 文档**:
+   项目使用 [swag](https://github.com/swaggo/swag) 生成接口文档。若修改了接口注释，请运行：
+   ```bash
+   swag init -g cmd/main.go --output docs
+   ```
+
+4. **配置文件**:
    配置项位于 `internal/config/configs.yaml`，包括服务器端口、数据库连接及爬虫相关设置。
 
 ---

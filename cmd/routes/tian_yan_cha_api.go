@@ -7,18 +7,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// GetCompanyDetails 注册一个API路由用于获取公司详情
-// 路径: /api/company
-// 参数:
-//   - name: 公司名称查询参数(必填)
-//
-// 响应:
-//   - 成功: 返回从天眼查获取的公司数据
-//   - 失败: 返回错误信息(400: 参数缺失, 500: 服务端错误)
-//
-// 示例:
-//
-//	curl "http://localhost:8080/api/company?name=某某公司"
+// GetCompanyDetails 获取公司详情接口
+// @Summary 获取天眼查公司详情
+// @Description 通过公司名称获取从天眼查抓取的详细公司信息，包括工商信息、联系方式等
+// @Tags 天眼查接口
+// @Accept json
+// @Produce json
+// @Param name query string true "公司名称"
+// @Success 200 {object} model.TianYanChaResponse "成功获取公司数据"
+// @Failure 400 {object} map[string]string "请求参数错误"
+// @Failure 500 {object} map[string]string "服务器内部错误"
+// @Router /api/company [get]
 func GetCompanyDetails(router *gin.Engine) {
 	public := router.Group("/api")
 	{
