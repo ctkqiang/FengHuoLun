@@ -4,6 +4,7 @@ import (
 	"FengHuoLun/internal/config"
 	"database/sql"
 	"fmt"
+	"time"
 )
 
 func InitiateDatabase(cfg config.DatabaseConfig) (*sql.DB, error) {
@@ -27,6 +28,10 @@ func InitiateDatabase(cfg config.DatabaseConfig) (*sql.DB, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	database.SetMaxOpenConns(cfg.MaxOpenConns)
+	database.SetMaxIdleConns(cfg.MaxIdleConns)
+	database.SetConnMaxLifetime(cfg.ConnMaxLifetime * time.Second)
 
 	return database, nil
 }

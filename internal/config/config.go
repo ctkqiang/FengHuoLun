@@ -7,7 +7,9 @@ import (
 	"github.com/spf13/viper"
 )
 
-type Config struct {
+var GlobalConfig *AppConfig
+
+type AppConfig struct {
 	Server   ServerConfig   `mapstructure:"server"`
 	Database DatabaseConfig `mapstructure:"database"`
 	Logging  LoggingConfig  `mapstructure:"logging"`
@@ -41,7 +43,7 @@ type LoggingConfig struct {
 	Format string `mapstructure:"format"`
 }
 
-func LoadConfig(path string) (*Config, error) {
+func LoadConfig(path string) (*AppConfig, error) {
 	viper.SetConfigFile(path)
 	viper.SetConfigType("yaml")
 	viper.AutomaticEnv()
@@ -50,10 +52,11 @@ func LoadConfig(path string) (*Config, error) {
 		return nil, fmt.Errorf("failed to read config: %w", err)
 	}
 
-	var config Config
+	var config AppConfig
 	if err := viper.Unmarshal(&config); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal config: %w", err)
 	}
 
-	return &config, nil
+	GlobalConfig = &config
+	return GlobalConfig, nil
 }
