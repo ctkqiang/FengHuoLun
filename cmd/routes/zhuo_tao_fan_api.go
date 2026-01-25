@@ -29,16 +29,17 @@ func RegisterZhuoTaoFanRoutes(router *gin.Engine) {
 
 		public.GET("/tongjifan", func(c *gin.Context) {
 
-			query := c.Query("id")
+			id := c.Query("id")
+			name := c.Query("name")
 
-			if query == "" {
+			if id == "" && name == "" {
 				c.JSON(http.StatusBadRequest, gin.H{
-					"error": "查询参数不能为空",
+					"error": "查询参数（id 或 name）不能为空",
 				})
 				return
 			}
 
-			if !services.ValidateID(query) {
+			if id != "" && !services.ValidateID(id) {
 				c.JSON(http.StatusBadRequest, gin.H{
 					"error": "请输入正确的身份证号码",
 				})
@@ -47,7 +48,7 @@ func RegisterZhuoTaoFanRoutes(router *gin.Engine) {
 
 			scraper := services.ZhuaTaoFanChaxun()
 
-			results, err := services.Search(scraper, query)
+			results, err := services.Search(scraper, id, name)
 			if err != nil {
 
 				c.JSON(http.StatusInternalServerError, gin.H{
@@ -58,5 +59,6 @@ func RegisterZhuoTaoFanRoutes(router *gin.Engine) {
 
 			c.JSON(http.StatusOK, results)
 		})
+
 	}
 }

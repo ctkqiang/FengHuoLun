@@ -28,10 +28,21 @@ func ZhuaTaoFanChaxun() *model.ZhuataofanScraper {
 	}
 }
 
-func Search(search *model.ZhuataofanScraper, query string) ([]model.Response, error) {
+func Search(search *model.ZhuataofanScraper, id string, name string) ([]model.Response, error) {
 	formData := url.Values{}
 	formData.Set("mid", "1")
 	formData.Set("dopost", "search")
+
+	// 构造查询关键词
+	var queryParts []string
+	if id != "" {
+		queryParts = append(queryParts, id)
+	}
+	if name != "" {
+		queryParts = append(queryParts, name)
+	}
+
+	query := strings.Join(queryParts, " ")
 	formData.Set("body", query)
 	formData.Set("submit", "查询人员信息")
 
