@@ -17,7 +17,10 @@
 
 - **路径**: `/ping`
 - **方法**: `GET`
-- **请求参数**: 无
+- **cURL 示例**:
+  ```bash
+  curl -X GET http://localhost:8080/ping
+  ```
 - **响应示例**:
   ```json
   {
@@ -33,6 +36,10 @@
 
 - **路径**: `/api/company`
 - **方法**: `GET`
+- **cURL 示例**:
+  ```bash
+  curl -G http://localhost:8080/api/company --data-urlencode "name=某某某科技有限公司"
+  ```
 - **请求参数**:
   | 参数名 | 类型 | 必选 | 说明 |
   | :--- | :--- | :--- | :--- |
@@ -74,6 +81,19 @@
 
 - **路径**: `/api/tongjifan`
 - **方法**: `GET`
+- **cURL 示例**:
+  ```bash
+  # 按身份证号查询
+  curl -G http://localhost:8080/api/tongjifan --data-urlencode "id=11010119900101XXXX"
+
+  # 按姓名查询
+  curl -G http://localhost:8080/api/tongjifan --data-urlencode "name=张某某"
+
+  # 组合查询
+  curl -G http://localhost:8080/api/tongjifan \
+      --data-urlencode "id=11010119900101XXXX" \
+      --data-urlencode "name=张某某"
+  ```
 - **请求参数**:
   | 参数名 | 类型 | 必选 | 说明 |
   | :--- | :--- | :--- | :--- |
