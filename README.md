@@ -43,21 +43,21 @@
   {
     "status_code": 200,
     "data": {
-      "name": "江苏黄埔再生资源利用有限公司",
+      "name": "某某某科技有限公司",
       "business_id": "12345678",
-      "email_address": ["contact@example.com"],
+      "email_address": ["example@domain.com"],
       "website_url": "http://www.example.com",
-      "phone_number": "010-12345678",
-      "office_address": "南京市某某路某某号",
+      "phone_number": "010-88888888",
+      "office_address": "某某省某某市某某路88号",
       "registration_capital": "1000万人民币",
       "number_of_employees": "100-200人",
-      "compliance_officer_representative": "张三",
+      "compliance_officer_representative": "张某某",
       "unified_social_credit_identifier": "91320100XXXXXXXXXX",
-      "established_date": "2003-01-01",
-      "industry": "再生资源利用",
+      "established_date": "2020-01-01",
+      "industry": "信息技术服务业",
       "company_scale": "中型企业",
       "status": "存续",
-      "introduction": "公司简介内容..."
+      "introduction": "这里是公司的简介内容示例..."
     }
   }
   ```
@@ -89,11 +89,11 @@
     "data": [
       {
         "id": 0,
-        "identity_number": "341226198209165210",
-        "identity_region": "安徽省",
-        "name": "彭可领",
-        "level": "A级通缉令",
-        "gender": "男"
+        "identity_number": "11010119900101XXXX",
+        "identity_region": "某某省某某市",
+        "name": "张某某",
+        "level": "某级通缉令",
+        "gender": "男/女"
       }
     ]
   }
