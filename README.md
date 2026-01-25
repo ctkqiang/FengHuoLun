@@ -1,6 +1,8 @@
 # 风火轮-多源情报集成系统
 
-![logo](./static/logo.png)
+<p align="center">
+  <img src="./static/logo.png" alt="logo">
+</p>
 
 **风火轮** 是一个基于 Go 语言开发的高性能、多源情报集成与自动化查询系统。它旨在通过统一 architectural API 接口，高效地整合来自商业、社会安全等多个渠道的数据，为用户提供一站式的情报中枢服务。
 
