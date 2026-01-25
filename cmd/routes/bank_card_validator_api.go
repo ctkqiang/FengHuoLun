@@ -30,7 +30,6 @@ func BankCardValidator(router *gin.Engine) {
 			}
 
 			c.JSON(http.StatusOK, scraper)
-
 		})
 	}
 }
