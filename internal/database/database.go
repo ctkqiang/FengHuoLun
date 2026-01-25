@@ -70,7 +70,13 @@ func UpsertResponse(db *gorm.DB, resp *model.Response) error {
 	}
 
 	return db.Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "identity_number"}},
-		DoUpdates: clause.AssignmentColumns([]string{"identity_region", "name", "level", "gender", "updated_at"}),
+		Columns: []clause.Column{{Name: "identity_number"}},
+		DoUpdates: clause.AssignmentColumns([]string{
+			"identity_region",
+			"name",
+			"level",
+			"gender",
+			"updated_at",
+		}),
 	}).Create(resp).Error
 }

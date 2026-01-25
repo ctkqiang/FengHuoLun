@@ -17,7 +17,6 @@ func GetPhoneNumberDetails(phoneNumber string) (*model.ChaHaoBa, error) {
 
 	if err != nil {
 		return nil, fmt.Errorf("请求失败: %v", err)
-
 	}
 
 	defer response.Body.Close()
