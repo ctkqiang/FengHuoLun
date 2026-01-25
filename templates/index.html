@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风火轮 (FengHuoLun) - 多源情报集成系统</title>
+    <link rel="stylesheet" href="https://unpkg.com/tdesign@latest/dist/tdesign.css">
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0052d9;
+            text-decoration: none;
+        }
+        .hero {
+            background: linear-gradient(135deg, #0052d9 0%, #003cab 100%);
+            color: white;
+            padding: 80px 24px;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .hero p {
+            font-size: 20px;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .container {
+            max-width: 1200px;
+            margin: -40px auto 40px;
+            padding: 0 24px;
+            flex: 1;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+        }
+        .card h3 {
+            font-size: 24px;
+            margin-bottom: 16px;
+            color: #1f2937;
+        }
+        .card p {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background: #0052d9;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #003cab;
+        }
+        .btn-outline {
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+        .btn-outline:hover {
+            background: #f9fafb;
+        }
+        footer {
+            background: #fff;
+            padding: 32px 24px;
+            text-align: center;
+            border-top: 1px solid #e5e7eb;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <a href="/" class="logo">风火轮 (FengHuoLun)</a>
+        <nav>
+            <a href="/swagger/index.html" class="btn btn-outline">API 文档</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>多源情报集成与自动化查询系统</h1>
+        <p>基于 Go 语言的高性能、一站式情报中枢。整合商业背景与社会安全数据，为您的决策提供坚实的情报支持。</p>
+    </section>
+
+    <main class="container">
+        <div class="grid">
+            <div class="card">
+                <h3>企业情报中心</h3>
+                <p>深度接入天眼查数据源，提供精准的企业工商信息、股权结构及合规性画像。支持实时抓取与深度解析。</p>
+                <a href="/api/company?name=示例公司" class="btn btn-primary">体验查询</a>
+            </div>
+            <div class="card">
+                <h3>社会安全雷达</h3>
+                <p>自动化监控特定安全源，支持人员背景快速核查。内置异步持久化引擎，确保查询数据自动入库与更新。</p>
+                <a href="/api/tongjifan?name=张三" class="btn btn-primary">立即核查</a>
+            </div>
+            <div class="card">
+                <h3>交互式文档</h3>
+                <p>全量支持 OpenAPI/Swagger 规范。开发者可以轻松查看接口详情、参数说明，并直接在线进行请求测试。</p>
+                <a href="/swagger/index.html" class="btn btn-outline">查看文档</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 风火轮项目组. 保留所有权利。</p>
+        <p style="margin-top: 8px; font-size: 12px;">Powered by Go, Gin & GORM</p>
+    </footer>
+</body>
+</html>

@@ -7,6 +7,9 @@ import (
 	"FengHuoLun/internal/database"
 	"fmt"
 	"log"
+	"net/http"
+	"os"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
@@ -30,9 +33,21 @@ import (
 func main() {
 	router := gin.Default()
 
-	cfg, err := config.LoadConfig("internal/config/configs.yaml")
+	// 智能路径检测：确保无论在项目根目录还是 cmd 目录启动，都能正确找到资源
+	basePath := "."
+	if _, err := os.Stat("templates"); os.IsNotExist(err) {
+		if _, err := os.Stat("../templates"); err == nil {
+			basePath = ".."
+		}
+	}
+
+	router.LoadHTMLGlob(filepath.Join(basePath, "templates/*.html"))
+	router.Static("/static", filepath.Join(basePath, "static"))
+
+	cfgPath := filepath.Join(basePath, "internal/config/configs.yaml")
+	cfg, err := config.LoadConfig(cfgPath)
 	if err != nil {
-		log.Fatalf("无法加载配置文件: %v", err)
+		log.Fatalf("无法加载配置文件 (%s): %v", cfgPath, err)
 	}
 
 	databaseConnection, err := database.InitiateDatabase(cfg.Database)
@@ -45,6 +60,13 @@ func main() {
 			log.Printf("自动迁移表结构失败: %v", err)
 		}
 	}
+
+	router.GET("/", func(c *gin.Context) {
+		c.HTML(http.StatusOK, "index.html", gin.H{
+			"title":   "Home Page",
+			"message": "Welcome to Gin Web Server!",
+		})
+	})
 
 	router.GET("/ping", func(c *gin.Context) {
 		c.JSON(200, gin.H{

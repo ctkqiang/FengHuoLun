@@ -34,14 +34,16 @@ func RegisterZhuoTaoFanRoutes(router *gin.Engine, db *gorm.DB) {
 
 			if id == "" && name == "" {
 				c.JSON(http.StatusBadRequest, gin.H{
-					"error": "查询参数（id 或 name）不能为空",
+					"status_code": http.StatusInternalServerError,
+					"error":       "查询参数(id 或 name)不能为空",
 				})
 				return
 			}
 
 			if id != "" && !services.ValidateID(id) {
 				c.JSON(http.StatusBadRequest, gin.H{
-					"error": "请输入正确的身份证号码",
+					"status_code": http.StatusInternalServerError,
+					"error":       "请输入正确的身份证号码",
 				})
 				return
 			}
@@ -52,18 +54,16 @@ func RegisterZhuoTaoFanRoutes(router *gin.Engine, db *gorm.DB) {
 			if err != nil {
 
 				c.JSON(http.StatusInternalServerError, gin.H{
-					"error": err.Error(),
+					"status_code": http.StatusInternalServerError,
+					"error":       err.Error(),
 				})
 				return
 			}
 
-			// 异步将查询结果持久化到数据库
 			go func(res []model.Response) {
 				for _, r := range res {
-					// 这里的 r 已经是 model.Response 类型，直接传给 UpsertResponse
 					person := r
 					if err := database.UpsertResponse(db, &person); err != nil {
-						// 这里只记录日志，不影响主流程返回
 						continue
 					}
 				}
