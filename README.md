@@ -124,6 +124,13 @@
   - `400 Bad Request`: 参数均为空或身份证格式不合法。
   - `500 Internal Server Error`: 后端数据抓取解析失败。
 
+### 4. API 文档 (Swagger)
+
+项目集成了 Swagger，提供交互式的 API 文档说明。
+
+- **文档地址**: `http://localhost:8080/swagger/index.html`
+- **功能**: 查看接口详情、参数说明、响应模型，并可直接在线发起请求测试。
+
 ---
 
 ## 开发与调试

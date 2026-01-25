@@ -50,7 +50,7 @@ func main() {
 		})
 	})
 
-	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler, ginSwagger.URL("/swagger/doc.json")))
 
 	routes.RegisterZhuoTaoFanRoutes(router)
 	routes.GetCompanyDetails(router)
