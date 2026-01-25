@@ -1,10 +1,13 @@
 package routes
 
 import (
+	"FengHuoLun/internal/database"
+	"FengHuoLun/internal/model"
 	"FengHuoLun/internal/services"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 // RegisterZhuoTaoFanRoutes 注册逃犯查询路由
@@ -15,11 +18,11 @@ import (
 // @Produce json
 // @Param id query string false "身份证号码"
 // @Param name query string false "姓名"
-// @Success 200 {array} model.SearchResult "成功获取查询结果"
+// @Success 200 {array} model.Response "成功获取查询结果"
 // @Failure 400 {object} map[string]string "请求参数错误（参数缺失或身份证格式错误）"
 // @Failure 500 {object} map[string]string "服务器内部错误"
 // @Router /api/tongjifan [get]
-func RegisterZhuoTaoFanRoutes(router *gin.Engine) {
+func RegisterZhuoTaoFanRoutes(router *gin.Engine, db *gorm.DB) {
 
 	public := router.Group("/api")
 	{
@@ -53,6 +56,18 @@ func RegisterZhuoTaoFanRoutes(router *gin.Engine) {
 				})
 				return
 			}
+
+			// 异步将查询结果持久化到数据库
+			go func(res []model.Response) {
+				for _, r := range res {
+					// 这里的 r 已经是 model.Response 类型，直接传给 UpsertResponse
+					person := r
+					if err := database.UpsertResponse(db, &person); err != nil {
+						// 这里只记录日志，不影响主流程返回
+						continue
+					}
+				}
+			}(results)
 
 			c.JSON(http.StatusOK, results)
 		})

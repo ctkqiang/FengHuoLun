@@ -28,7 +28,7 @@ func ZhuaTaoFanChaxun() *model.ZhuataofanScraper {
 	}
 }
 
-func Search(search *model.ZhuataofanScraper, id string, name string) (*model.APIResponse, error) {
+func Search(search *model.ZhuataofanScraper, id string, name string) ([]model.Response, error) {
 	formData := url.Values{}
 	formData.Set("mid", "1")
 	formData.Set("dopost", "search")
@@ -90,20 +90,18 @@ func Search(search *model.ZhuataofanScraper, id string, name string) (*model.API
 	var responses []model.Response
 	for i, r := range searchResults {
 		res := model.Response{
-			Id:             i,
+			Id:             uint(i + 1),
 			IdentityNumber: r.IDNumber,
 			Name:           utilities.RemoveLevelFromTitle(r.Title),
 			IdentityRegion: GetRegion(r.IDNumber),
 		}
 
-		// 推断性别
 		if strings.Contains(r.Description, "性别：男") || strings.Contains(r.Description, "，男，") {
 			res.Gender = model.MALE
 		} else if strings.Contains(r.Description, "性别：女") || strings.Contains(r.Description, "，女，") {
 			res.Gender = model.FEMALE
 		}
 
-		// 推断等级
 		if strings.Contains(r.Title, "A级") {
 			res.Level = model.A
 		} else if strings.Contains(r.Title, "B级") {
@@ -113,5 +111,5 @@ func Search(search *model.ZhuataofanScraper, id string, name string) (*model.API
 		responses = append(responses, res)
 	}
 
-	return &model.APIResponse{StatusCode: response.StatusCode, Data: responses}, nil
+	return responses, nil
 }

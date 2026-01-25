@@ -5,7 +5,7 @@ server:
   timeout: 30
 
 database:
-  driver: "sqlite"
+  driver: "sqlite" # mysql, sqlite
   path: "./database/风火轮.db"
   max_open_conns: 25
   max_idle_conns: 5

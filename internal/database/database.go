@@ -8,6 +8,7 @@ import (
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"gorm.io/gorm/logger"
 )
 
@@ -49,10 +50,27 @@ func AutoMigrateTables(db *gorm.DB) error {
 		return fmt.Errorf("数据库连接实例不能为空")
 	}
 
-	err := db.AutoMigrate(&model.WantedPerson{})
+	err := db.AutoMigrate(&model.Response{})
 	if err != nil {
-		return fmt.Errorf("自动迁移 wanted_persons 表失败: %w", err)
+		return fmt.Errorf("自动迁移 wanted_responses 表失败: %w", err)
+	}
+
+	if !db.Migrator().HasIndex(&model.Response{}, "idx_identity_number") {
+		if err := db.Migrator().CreateIndex(&model.Response{}, "IdentityNumber"); err != nil {
+			fmt.Printf("警告: 尝试为 IdentityNumber 创建唯一索引失败: %v\n", err)
+		}
 	}
 
 	return nil
+}
+
+func UpsertResponse(db *gorm.DB, resp *model.Response) error {
+	if db == nil {
+		return fmt.Errorf("数据库连接实例不能为空")
+	}
+
+	return db.Clauses(clause.OnConflict{
+		Columns:   []clause.Column{{Name: "identity_number"}},
+		DoUpdates: clause.AssignmentColumns([]string{"identity_region", "name", "level", "gender", "updated_at"}),
+	}).Create(resp).Error
 }

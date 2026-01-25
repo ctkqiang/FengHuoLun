@@ -9,6 +9,8 @@
 - **API 文档 (Swagger)**: `http://localhost:8080/swagger/index.html`
 
 ---
+![demo](./docs/demo.png)
+---
 
 ## 接口列表
 
