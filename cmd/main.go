@@ -41,7 +41,9 @@ func main() {
 	}
 
 	if databaseConnection != nil {
-		fmt.Println("数据库连接成功")
+		if err := database.AutoMigrateTables(databaseConnection); err != nil {
+			log.Printf("自动迁移表结构失败: %v", err)
+		}
 	}
 
 	router.GET("/ping", func(c *gin.Context) {

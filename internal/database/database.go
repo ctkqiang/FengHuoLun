@@ -2,43 +2,57 @@ package database
 
 import (
 	"FengHuoLun/internal/config"
-	"database/sql"
+	"FengHuoLun/internal/model"
 	"fmt"
-	"time"
 
-	_ "github.com/go-sql-driver/mysql"
-	_ "modernc.org/sqlite"
+	"gorm.io/driver/mysql"
+	"gorm.io/driver/sqlite"
+	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
-func InitiateDatabase(cfg config.DatabaseConfig) (*sql.DB, error) {
-	var dataSourceName string
-	var driverName string
+func InitiateDatabase(cfg config.DatabaseConfig) (*gorm.DB, error) {
+	var dialector gorm.Dialector
 
 	switch cfg.Driver {
 	case "mysql":
-		driverName = "mysql"
-		dataSourceName = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?parseTime=true",
+		dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=utf8mb4&parseTime=True&loc=Local",
 			cfg.Username, cfg.Password, cfg.Host, cfg.Port, cfg.DBName)
+		dialector = mysql.Open(dsn)
 	case "sqlite", "sqlite3":
-		driverName = "sqlite"
-		dataSourceName = cfg.Path
+		dialector = sqlite.Open(cfg.Path)
 	default:
 		return nil, fmt.Errorf("不支持的数据库驱动: %s", cfg.Driver)
 	}
 
-	database, err := sql.Open(driverName, dataSourceName)
+	db, err := gorm.Open(dialector, &gorm.Config{
+		Logger: logger.Default.LogMode(logger.Info),
+	})
 
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("无法连接数据库: %w", err)
 	}
 
-	database.SetMaxOpenConns(cfg.MaxOpenConns)
-	database.SetMaxIdleConns(cfg.MaxIdleConns)
-	database.SetConnMaxLifetime(cfg.ConnMaxLifetime * time.Second)
-
-	if err := database.Ping(); err != nil {
-		return nil, fmt.Errorf("数据库连接失败: %w", err)
+	sqlDB, err := db.DB()
+	if err != nil {
+		return nil, fmt.Errorf("获取 sql.DB 失败: %w", err)
 	}
 
-	return database, nil
+	sqlDB.SetMaxOpenConns(cfg.MaxOpenConns)
+	sqlDB.SetMaxIdleConns(cfg.MaxIdleConns)
+
+	return db, nil
+}
+
+func AutoMigrateTables(db *gorm.DB) error {
+	if db == nil {
+		return fmt.Errorf("数据库连接实例不能为空")
+	}
+
+	err := db.AutoMigrate(&model.WantedPerson{})
+	if err != nil {
+		return fmt.Errorf("自动迁移 wanted_persons 表失败: %w", err)
+	}
+
+	return nil
 }
