@@ -36,5 +36,9 @@ func InitiateDatabase(cfg config.DatabaseConfig) (*sql.DB, error) {
 	database.SetMaxIdleConns(cfg.MaxIdleConns)
 	database.SetConnMaxLifetime(cfg.ConnMaxLifetime * time.Second)
 
+	if err := database.Ping(); err != nil {
+		return nil, fmt.Errorf("数据库连接失败: %w", err)
+	}
+
 	return database, nil
 }

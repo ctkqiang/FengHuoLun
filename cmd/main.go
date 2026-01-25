@@ -36,6 +36,7 @@ func main() {
 	routes.RegisterZhuoTaoFanRoutes(router)
 	routes.GetCompanyDetails(router)
 
-	router.Run()
-
+	if err := router.Run(fmt.Sprintf(":%d", cfg.Server.HTTPPort)); err != nil {
+		log.Fatalf("HTTP 服务启动失败: %v", err)
+	}
 }
