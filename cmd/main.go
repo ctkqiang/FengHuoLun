@@ -77,6 +77,7 @@ func main() {
 	routes.GetCompanyDetails(router)
 	routes.BankCardValidator(router)
 	routes.GetChaHaoBa(router)
+	routes.GetLaoLaiDetails(router)
 
 	if err := router.Run(fmt.Sprintf(":%d", cfg.Server.HTTPPort)); err != nil {
 		log.Fatalf("HTTP 服务启动失败: %v", err)
