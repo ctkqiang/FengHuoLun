@@ -16,9 +16,11 @@ const (
 	ZHI_FU_BAO_SEARCH_AND_VALIDATE                 = "validateAndCacheCardInfo.json?cardNo="
 	CHA_HAO_BA                                     = "https://www.chahaoba.com/"
 	CHA_HAO_BA_SEARCH                              = "search_es?input="
+	CHINA_SECURITIES_REGULATION_COMISSION          = "https://neris.csrc.gov.cn/shixinchaxun/sxcx/PublicData/query"
 )
 
 const (
 	USER_AGENT        = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 	ACCEPTED_LANGUAGE = "zh-CN,zh;q=0.9"
+	TimeoutSeconds    = 30
 )
