@@ -219,7 +219,7 @@ func GetCompanyDataFromTianYanCha(companyName string) (*model.APIResponse, error
 
 	request.Header.Set("User-Agent", config.USER_AGENT)
 	request.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
-	request.Header.Set("Accept-Language", "zh-CN,zh;q=0.9")
+	request.Header.Set("Accept-Language", config.ACCEPTED_LANGUAGE)
 
 	response, err := client.Do(request)
 	if err != nil {
