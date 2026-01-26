@@ -11,6 +11,19 @@ import (
 	"time"
 )
 
+var (
+	csrcClient *http.Client
+	csrcJar    *model.MyCookieJar
+)
+
+func init() {
+	csrcJar = &model.MyCookieJar{}
+	csrcClient = &http.Client{
+		Jar:     csrcJar,
+		Timeout: config.TimeoutSeconds * time.Second,
+	}
+}
+
 func GetCreditFromUserNameOrIdCard(laolaiName string) ([]model.ChinaSecuritiesRegulationCommisionResponse, error) {
 	queryParams := model.QueryParams{
 		ObjName:        laolaiName,
@@ -31,6 +44,39 @@ func GetCreditFromUserNameOrIdCard(laolaiName string) ([]model.ChinaSecuritiesRe
 }
 
 func SendCSRCRequest(params model.QueryParams) (*model.CSRCResponse, error) {
+	resp, err := doSendCSRCRequest(params)
+	if err == nil {
+		return resp, nil
+	}
+
+	if err != nil && (err.Error() == "API返回错误: 405 - 验证码已失效，请重新查询!" ||
+		fmt.Sprintf("%v", err) == "API返回错误: 405 - 验证码已失效，请重新查询!") {
+		if warmErr := warmUpCSRCSession(); warmErr == nil {
+			return doSendCSRCRequest(params)
+		}
+	}
+
+	return nil, err
+}
+
+func warmUpCSRCSession() error {
+	req, err := http.NewRequest("GET", "https://neris.csrc.gov.cn/shixinchaxun/", nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("User-Agent", config.USER_AGENT)
+	req.Header.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7")
+	req.Header.Set("Accept-Language", "zh-CN,zh;q=0.9")
+
+	resp, err := csrcClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	return nil
+}
+
+func doSendCSRCRequest(params model.QueryParams) (*model.CSRCResponse, error) {
 	jsonData, err := json.Marshal(params)
 	if err != nil {
 		return nil, fmt.Errorf("JSON序列化失败: %v", err)
@@ -43,11 +89,7 @@ func SendCSRCRequest(params model.QueryParams) (*model.CSRCResponse, error) {
 
 	SetRequestHeaders(request)
 
-	client := &http.Client{
-		Timeout: config.TimeoutSeconds * time.Second,
-	}
-
-	resp, err := client.Do(request)
+	resp, err := csrcClient.Do(request)
 	if err != nil {
 		return nil, fmt.Errorf("HTTP请求失败: %v", err)
 	}
@@ -78,6 +120,7 @@ func SetRequestHeaders(req *http.Request) {
 	req.Header.Set("Referer", "https://neris.csrc.gov.cn/shixinchaxun/searchResult")
 	req.Header.Set("User-Agent", config.USER_AGENT)
 	req.Header.Set("Connection", "keep-alive")
+	req.Header.Set("X-Requested-With", "XMLHttpRequest")
 	req.Header.Set("Sec-Fetch-Dest", "empty")
 	req.Header.Set("Sec-Fetch-Mode", "cors")
 	req.Header.Set("Sec-Fetch-Site", "same-origin")

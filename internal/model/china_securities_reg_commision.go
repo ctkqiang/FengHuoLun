@@ -25,8 +25,8 @@ type PageInfo struct {
 }
 
 type QueryParams struct {
-	ObjName        string      `json:"obj_name"`
-	RealCardnumber string      `json:"real_cardnumber"`
+	ObjName        string      `json:"objName"`
+	RealCardnumber string      `json:"realCardnumber"`
 	Page           PageRequest `json:"page"`
 }
 
