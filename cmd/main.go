@@ -16,9 +16,9 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-// @title 烽火轮 API 文档
+// @title 风火轮 API 文档
 // @version 1.0
-// @description 烽火轮项目的 API 接口文档，包含天眼查公司查询和逃犯查询等功能。
+// @description 风火轮项目的 API 接口文档，包含天眼查公司查询和逃犯查询等功能。
 // @termsOfService http://swagger.io/terms/
 
 // @contact.name API Support

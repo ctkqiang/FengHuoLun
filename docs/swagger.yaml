@@ -148,12 +148,12 @@ info:
     email: support@swagger.io
     name: API Support
     url: http://www.swagger.io/support
-  description: 烽火轮项目的 API 接口文档，包含天眼查公司查询和逃犯查询等功能。
+  description: 风火轮项目的 API 接口文档，包含天眼查公司查询和逃犯查询等功能。
   license:
     name: Apache 2.0
     url: http://www.apache.org/licenses/LICENSE-2.0.html
   termsOfService: http://swagger.io/terms/
-  title: 烽火轮 API 文档
+  title: 风火轮 API 文档
   version: "1.0"
 paths:
   /api/card:
