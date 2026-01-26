@@ -63,7 +63,7 @@ func GetCompanyCode(companyName string) (string, error) {
 	}
 
 	homeReq, _ := http.NewRequest("GET", config.TIAN_YAN_CHA, nil)
-	homeReq.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+	homeReq.Header.Set("User-Agent", config.USER_AGENT)
 
 	if _, err := baseClient.Do(homeReq); err != nil {
 		fmt.Printf("首页请求可能失败: %v\n", err)
