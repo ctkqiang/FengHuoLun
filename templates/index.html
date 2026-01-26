@@ -331,6 +331,22 @@
                     <div id="phoneRes" class="result-box"></div>
                 </div>
             </div>
+
+
+            <div class="card" onclick="toggleCard(this)">
+                <div class="card-header">
+                    <h3><iconify-icon icon="ic:outline-gavel"></iconify-icon> 证券失信</h3>
+                </div>
+                <p class="card-desc">查询证监会发布的证券期货市场失信记录。</p>
+                <button class="expand-btn">点击展开</button>
+                <div class="search-form" onclick="event.stopPropagation()">
+                    <div class="input-group">
+                        <input type="text" id="laolaiInput" class="t-input" placeholder="请输入姓名或身份证号">
+                        <button onclick="doQuery('laolai')" class="btn-query">查询</button>
+                    </div>
+                    <div id="laolaiRes" class="result-box"></div>
+                </div>
+            </div>
         </div>
     </main>
 
@@ -349,7 +365,8 @@
                 bank: { el: 'bankInput', res: 'bankRes', url: id => `/api/card?id=${id}`, validate: v => /^\d{13,19}$/.test(v) || '卡号格式不正确' },
                 comp: { el: 'compInput', res: 'compRes', url: n => `/api/company?name=${encodeURIComponent(n)}` },
                 safe: { res: 'safeRes', url: () => `/api/tongjifan?id=${document.getElementById('safeId').value}&name=${encodeURIComponent(document.getElementById('safeName').value)}` },
-                phone: { el: 'phoneInput', res: 'phoneRes', url: p => `/api/scamcheck?phone=${p}`, validate: v => /^\d{11}$/.test(v) || '手机号格式不正确' }
+                phone: { el: 'phoneInput', res: 'phoneRes', url: p => `/api/scamcheck?phone=${p}`, validate: v => /^\d{11}$/.test(v) || '手机号格式不正确' },
+                laolai: { el: 'laolaiInput', res: 'laolaiRes', url: n => `/api/laolai?name=${encodeURIComponent(n)}` }
             };
 
             const cfg = configs[type];
@@ -401,6 +418,17 @@
             } else if (type === 'phone') {
                 const risk = data.result && (data.result.includes('诈骗') || data.result.includes('风险')) ? 'danger' : (data.result === '正常号码' ? 'success' : 'warning');
                 items.push({ l: '核查结果', v: data.result, tag: risk }, { l: '运营商', v: data.operator }, { l: '归属地', v: `${data.province_code} ${data.city_code}` });
+            } else if (type === 'laolai') {
+                if (!data.length) return box.innerHTML = '<div class="error-msg">未发现相关记录</div>';
+                data.forEach(item => {
+                    html += `<div class="res-item" style="grid-column: 1/-1">
+                        <span class="res-value">${item.name}</span>
+                        <span class="res-label">证件号: ${item.card_number} | 发布日期: ${item.publish_date}</span>
+                        <p class="res-label" style="margin-top:4px">${item.record_title}</p>
+                    </div>`;
+                });
+                html += '</div>';
+                return box.innerHTML = html;
             }
 
             items.forEach(item => {
