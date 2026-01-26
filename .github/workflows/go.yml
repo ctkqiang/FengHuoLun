@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [ "main", "master" ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: 单元测试与基础编译
@@ -68,5 +71,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ env.BINARY_PATH }}
+          generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
